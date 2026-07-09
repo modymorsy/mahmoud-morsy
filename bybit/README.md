@@ -21,6 +21,36 @@ trading skill, authenticated via RSA-SHA256 (self-generated key pair).
    export BYBIT_ENV="testnet"   # switch to "mainnet" only when ready for real funds
    ```
 
+## One-time setup (so you never retype exports)
+
+Save your credentials to a file that Git Bash loads automatically on every
+new terminal:
+
+```bash
+mkdir -p ~/.bybit
+cat > ~/.bybit/env <<'EOF'
+export BYBIT_API_KEY="<your key id>"
+export BYBIT_API_PRIVATE_KEY_PATH="$HOME/.bybit/bybit_private_key.pem"
+export BYBIT_ENV="mainnet"
+EOF
+chmod 600 ~/.bybit/env
+echo 'source ~/.bybit/env' >> ~/.bashrc
+```
+
+Open a new Git Bash window (so `~/.bashrc` reloads), `cd` into the repo, and
+from then on just run `./bybit/balance.sh` or `./bybit/verify_connection.sh`
+directly — no exports needed.
+
+## Checking your balance
+
+```bash
+./bybit/balance.sh
+```
+
+Prints total equity / wallet balance / available balance for the UNIFIED
+account. Requires network access to Bybit (won't work from inside this
+sandbox — run it on your own machine).
+
 ## Verifying the connection
 
 Run this on a machine with real network access to Bybit (not inside this
