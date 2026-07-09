@@ -21,6 +21,24 @@ trading skill, authenticated via RSA-SHA256 (self-generated key pair).
    export BYBIT_ENV="testnet"   # switch to "mainnet" only when ready for real funds
    ```
 
+## Verifying the connection
+
+Run this on a machine with real network access to Bybit (not inside this
+sandbox — outbound calls to `api.bybit.com` are blocked here by network
+policy). It checks clock drift and does a read-only RSA-signed auth test:
+
+```bash
+export BYBIT_API_KEY="<your key id>"
+export BYBIT_API_PRIVATE_KEY_PATH="/absolute/path/to/bybit_private_key.pem"
+export BYBIT_ENV="mainnet"   # or "testnet"
+./bybit/verify_connection.sh
+```
+
+It prints server/local clock drift, then calls
+`GET /v5/account/wallet-balance?accountType=UNIFIED` with an RSA-SHA256
+signature and reports `retCode`. `retCode: 0` means the public key is
+correctly bound to the API key and signing works end to end.
+
 ## Signing
 
 Requests are signed with RSA-SHA256 over:
