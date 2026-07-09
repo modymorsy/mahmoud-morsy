@@ -1,0 +1,41 @@
+# Bybit Trade Execution Setup
+
+This repo is configured to use the [bybit-exchange/skills](https://github.com/bybit-exchange/skills)
+trading skill, authenticated via RSA-SHA256 (self-generated key pair).
+
+## Authentication method: RSA-SHA256
+
+1. Generate a key pair with `bybit/generate_keys.sh` (uses OpenSSL, RSA-2048,
+   PKCS#1 v1.5 signing — matches Bybit's OpenAPI requirement).
+2. Upload the **public key** to Bybit under
+   API Management → Create New Key → "Connect via RSA" (Bybit binds an API
+   key to the uploaded public key).
+3. Keep the **private key** local only. Never commit it, paste it into a
+   prompt, or check it into version control — `.gitignore` already excludes
+   `*.pem`, `*.key`, and `bybit/keys/`.
+4. Point the skill at the private key via an environment variable:
+
+   ```bash
+   export BYBIT_API_KEY="<key id returned by Bybit>"
+   export BYBIT_API_PRIVATE_KEY_PATH="/absolute/path/to/bybit_private_key.pem"
+   export BYBIT_ENV="testnet"   # switch to "mainnet" only when ready for real funds
+   ```
+
+## Signing
+
+Requests are signed with RSA-SHA256 over:
+
+- GET: `{timestamp}{apiKey}{recvWindow}{queryString}`
+- POST: `{timestamp}{apiKey}{recvWindow}{compactJsonBody}`
+
+Signature output is base64-encoded PKCS#1 v1.5.
+
+## Safety rules enforced by the skill
+
+- Mainnet write operations (orders, transfers, etc.) require an explicit
+  `CONFIRM` from the user via a confirmation card before execution.
+- Testnet operations execute without confirmation.
+- API keys/secrets are always masked in output and never hardcoded into
+  generated scripts.
+- Start on `BYBIT_ENV=testnet` and use a sub-account with a limited balance
+  and Read+Trade-only permissions before enabling mainnet trading.
