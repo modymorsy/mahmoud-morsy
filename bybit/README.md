@@ -69,6 +69,32 @@ It prints server/local clock drift, then calls
 signature and reports `retCode`. `retCode: 0` means the public key is
 correctly bound to the API key and signing works end to end.
 
+## SLX/USDT momentum strategy (signal-only)
+
+```bash
+python3 bybit/slx_strategy.py
+```
+
+Fetches public SLX/USDT (linear perpetual) kline data from Bybit — no API
+key needed, since market data is public — and prints a `BUY` / `SELL` /
+`HOLD` signal. The logic is a Donchian-channel breakout (default 20-candle
+lookback) confirmed by an EMA(9)/EMA(21) trend filter, with an ATR-based
+stop-loss (1.5x ATR) and take-profit (3x ATR, ~2:1 reward:risk).
+
+This script **never places an order**. It only prints the signal and
+suggested levels; acting on it (actually submitting the trade) is a manual
+step using your own judgment, and mainnet orders still require the explicit
+`CONFIRM` step described above. SLX is a low-liquidity, high-volatility
+token — size positions conservatively.
+
+Options: `--symbol`, `--interval` (minutes, or `D`/`W`/`M`), `--lookback`,
+`--ema-fast`, `--ema-slow`, `--atr-period`, `--limit`. Run
+`python3 bybit/slx_strategy.py --help` for details.
+
+Like the other scripts here, this needs real network access to
+`api.bybit.com` and won't work from inside this sandbox — run it on your own
+machine.
+
 ## Signing
 
 Requests are signed with RSA-SHA256 over:
